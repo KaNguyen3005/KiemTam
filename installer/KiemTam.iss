@@ -45,6 +45,8 @@ Name: "{userdesktop}\Kiếm Tâm"; Filename: "{app}\KiemTam.exe"; WorkingDir: "{
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\KiemTam.exe"; ValueType: string; ValueName: ""; ValueData: "{app}\KiemTam.exe"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\KiemTam.exe"; ValueType: string; ValueName: "Path"; ValueData: "{app}"; Flags: uninsdeletekey
 
+; Lưu ý FR-32: KHÔNG xóa thư mục %LOCALAPPDATA%\KiemTam khi nâng cấp hoặc gỡ cài đặt
+; để giữ nguyên kiem-tam.db của từng người dùng Windows.
 [Run]
 Filename: "{app}\KiemTam.exe"; Description: "Mở Kiếm Tâm sau khi cài xong"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\KiemTam.exe"; Flags: nowait postinstall; Check: ShouldRelaunchAfterSilent
@@ -54,6 +56,3 @@ function ShouldRelaunchAfterSilent: Boolean;
 begin
   Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
 end;
-
-; Lưu ý FR-32: KHÔNG xóa thư mục %LOCALAPPDATA%\KiemTam khi nâng cấp hoặc gỡ cài đặt
-; để giữ nguyên kiem-tam.db của từng người dùng Windows.
