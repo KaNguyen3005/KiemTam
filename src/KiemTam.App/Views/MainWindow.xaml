@@ -1,0 +1,187 @@
+<Window x:Class="KiemTam.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="clr-namespace:KiemTam.App.Views.Pages"
+        Title="Kiếm Tâm"
+        Width="1280"
+        Height="800"
+        MinWidth="720"
+        MinHeight="480"
+        Background="{StaticResource KT.Window}"
+        Foreground="{StaticResource KT.Text}"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="OnWindowPreviewKeyDown"
+        SizeChanged="OnWindowSizeChanged"
+        Activated="OnWindowActivated"
+        Closing="OnWindowClosing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Thanh thông báo ẩn cho trình đọc màn hình (chỉ thông báo khi đổi trạng thái, KHÔNG đọc từng giây - NFR-03) -->
+        <TextBlock Text="{Binding AnnouncementText}"
+                   AutomationProperties.LiveSetting="Polite"
+                   Width="1" Height="1" Opacity="0"
+                   IsHitTestVisible="False"
+                   Focusable="False" />
+
+        <!-- Thanh điều hướng 60 DIP, lề ngang 24 DIP, tab chọn chữ ngọc + gạch dưới ngắn (GEMINI.md §2) -->
+        <Border Grid.Row="0"
+                Height="60"
+                Background="{StaticResource KT.Window}"
+                Padding="24,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="0,0,48,0">
+                    <Image Source="pack://application:,,,/Assets/AppIcon.ico"
+                           Width="22" Height="22"
+                           Margin="0,0,10,0"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="Kiếm Tâm"
+                               FontFamily="{StaticResource FontHeading}"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource KT.Gold}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel x:Name="NavTabsPanel"
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <RadioButton Content="Hôm nay"
+                                 IsChecked="{Binding IsTodayPage, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Today"
+                                 Style="{StaticResource NavTabButtonStyle}"
+                                 ToolTip="Màn hình chính (Ctrl+N để thêm việc, F8 bắt đầu/dừng)"
+                                 Margin="0,0,28,0" />
+                    <RadioButton Content="Kho việc"
+                                 IsChecked="{Binding IsTaskBankPage, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="TaskBank"
+                                 Style="{StaticResource NavTabButtonStyle}"
+                                 ToolTip="Tìm kiếm, sửa ghi chú, lưu trữ và mở lại việc"
+                                 Margin="0,0,28,0" />
+                    <RadioButton Content="Nhật ký"
+                                 IsChecked="{Binding IsJournalPage, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Journal"
+                                 Style="{StaticResource NavTabButtonStyle}"
+                                 ToolTip="Tổng hợp ngày, biểu đồ 7 ngày và lịch đóng góp 53 tuần"
+                                 Margin="0,0,28,0" />
+                    <RadioButton Content="Cài đặt"
+                                 IsChecked="{Binding IsSettingsPage, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}"
+                                 CommandParameter="Settings"
+                                 Style="{StaticResource NavTabButtonStyle}"
+                                 ToolTip="Sao lưu JSON, khôi phục, giảm chuyển động và thoát ứng dụng" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Thanh thông báo cập nhật nhẹ (chỉ hiện khi có phiên bản mới trên GitHub Releases) + Thanh nhỏ chạy đồng hồ -->
+        <StackPanel Grid.Row="1">
+            <Border Visibility="{Binding Settings.ShowUpdateBanner, Converter={StaticResource BoolToVis}}"
+                    Background="#102D38"
+                    BorderBrush="{StaticResource KT.Line}"
+                    BorderThickness="0,1,0,1"
+                    Padding="24,8"
+                    Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource KT.Gold}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Settings.UpdateBannerText}"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   FontSize="14"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="Cập nhật ngay"
+                            Style="{StaticResource KT.Primary}"
+                            Command="{Binding UpdateFromBannerCommand}"
+                            MinHeight="36"
+                            Padding="14,4"
+                            Margin="12,0,8,0" />
+                    <Button Grid.Column="2"
+                            Content="Để sau"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding Settings.DismissUpdateBannerCommand}"
+                            MinHeight="36"
+                            Padding="12,4" />
+                </Grid>
+            </Border>
+
+            <!-- Thanh nhỏ chạy đồng hồ trên các màn hình khác Hôm nay (SRS §04) -->
+            <Border Visibility="{Binding ShowMiniRunningBar, Converter={StaticResource BoolToVis}}"
+                    Background="#0E2530"
+                    BorderBrush="{StaticResource KT.Line}"
+                    BorderThickness="0,1,0,1"
+                    Padding="24,8"
+                    Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource KT.Gold}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding MiniBarTaskTitle}"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   FontSize="15"
+                                   FontWeight="Medium"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxWidth="580" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding MiniBarClockText}"
+                               Style="{StaticResource ClockDigitsStyle}"
+                               FontSize="18"
+                               Foreground="{StaticResource KT.Jade}"
+                               VerticalAlignment="Center"
+                               Margin="16,0" />
+                    <Button Grid.Column="2"
+                            Content="Dừng"
+                            Style="{StaticResource KT.Primary}"
+                            ToolTip="Dừng phiên hiện tại (F8)"
+                            Command="{Binding StopFromMiniBarCommand}"
+                            MinHeight="40"
+                            Padding="16,6" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Nội dung trang chính: lề ngang 24 DIP, khoảng cách thoáng -->
+        <Grid Grid.Row="2" Margin="24,4,24,16">
+            <pages:TodayView x:Name="TodayPage"
+                             DataContext="{Binding Today}"
+                             Visibility="{Binding DataContext.IsTodayPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+            <pages:TaskBankView x:Name="TaskBankPage"
+                                DataContext="{Binding TaskBank}"
+                                Visibility="{Binding DataContext.IsTaskBankPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+            <pages:JournalView x:Name="JournalPage"
+                               DataContext="{Binding Journal}"
+                               Visibility="{Binding DataContext.IsJournalPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+            <pages:SettingsView x:Name="SettingsPage"
+                                DataContext="{Binding Settings}"
+                                Visibility="{Binding DataContext.IsSettingsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+    </Grid>
+</Window>

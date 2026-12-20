@@ -1,0 +1,260 @@
+<UserControl x:Class="KiemTam.App.Views.Pages.JournalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:KiemTam.App.Views.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,0">
+            <!-- Thẻ tổng hôm nay (FR-18) -->
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,16">
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Margin="0,0,28,4">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Hôm nay"
+                                       Style="{StaticResource SecondaryTextStyle}"
+                                       FontWeight="Medium" />
+                            <Border Visibility="{Binding IsTodayLiveRunning, Converter={StaticResource BoolToVis}}"
+                                    Background="#184746"
+                                    CornerRadius="4"
+                                    Padding="6,1"
+                                    Margin="8,0,0,0">
+                                <TextBlock Text="Đang tính"
+                                           FontSize="11"
+                                           Foreground="{StaticResource BrushJade}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding TodayTotalText}"
+                                   Style="{StaticResource HeadingTextStyle}"
+                                   FontSize="30"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushJade}" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,28,4" VerticalAlignment="Bottom">
+                        <TextBlock Text="{Binding TodayCompletedText}"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushGold}" />
+                        <TextBlock Text="Hoàn thành"
+                                   Style="{StaticResource SecondaryTextStyle}"
+                                   FontSize="13" />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,24,4" VerticalAlignment="Bottom">
+                        <TextBlock Text="{Binding TodaySessionText}"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Giao với hôm nay"
+                                   Style="{StaticResource SecondaryTextStyle}"
+                                   FontSize="13" />
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <!-- Biểu đồ 7 ngày gần nhất (FR-19) -->
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,16">
+                <controls:SevenDayChartControl />
+            </Border>
+
+            <!-- Lịch đóng góp 53 tuần (FR-20) -->
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,16">
+                <controls:ContributionHeatmapControl x:Name="HeatmapControl" />
+            </Border>
+
+            <!-- Chi tiết ngày (FR-21) kèm bộ chọn ngày thay thế ô lịch nhỏ (NFR-03) -->
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedDateHeader}"
+                                       Style="{StaticResource HeadingTextStyle}"
+                                       FontSize="20"
+                                       FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding SelectedDayTotalText}"
+                                           Style="{StaticResource BodyTextStyle}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource BrushJade}" />
+                                <TextBlock Text=" · "
+                                           Style="{StaticResource SecondaryTextStyle}" />
+                                <TextBlock Text="{Binding SelectedDayMetaText}"
+                                           Style="{StaticResource SecondaryTextStyle}" />
+                                <Border Visibility="{Binding IsSelectedDayRunning, Converter={StaticResource BoolToVis}}"
+                                        Background="#184746"
+                                        CornerRadius="4"
+                                        Padding="6,1"
+                                        Margin="8,0,0,0">
+                                    <TextBlock Text="Đang tính"
+                                               FontSize="11"
+                                               Foreground="{StaticResource BrushJade}" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                            <TextBlock Text="Chọn ngày"
+                                       Style="{StaticResource SecondaryTextStyle}"
+                                       FontSize="12"
+                                       Margin="0,0,0,2" />
+                            <DatePicker SelectedDate="{Binding SelectedDateTime, Mode=TwoWay}"
+                                        DisplayDateEnd="{Binding MaxSelectableDateTime, Mode=OneWay}"
+                                        Width="150"
+                                        Background="{StaticResource BrushBgSurfaceAlt}"
+                                        Foreground="{StaticResource BrushTextPrimary}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Chưa ghi thời gian cho ngày này"
+                               Visibility="{Binding IsSelectedDayEmpty, Converter={StaticResource BoolToVis}}"
+                               Style="{StaticResource SecondaryTextStyle}"
+                               FontSize="15"
+                               Margin="0,4,0,4" />
+
+                    <StackPanel Visibility="{Binding IsSelectedDayEmpty, Converter={StaticResource InvBoolToVis}}">
+                        <!-- Thời lượng theo từng việc -->
+                        <TextBlock Text="Thời lượng từng việc"
+                                   Style="{StaticResource SecondaryTextStyle}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,6,0,6" />
+                        <ItemsControl ItemsSource="{Binding SelectedTaskTotals}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BrushBgSurfaceAlt}"
+                                            CornerRadius="6"
+                                            Padding="10,7"
+                                            Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Title}"
+                                                           Style="{StaticResource BodyTextStyle}"
+                                                           FontSize="15"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxWidth="480" />
+                                                <Border Visibility="{Binding IsArchived, Converter={StaticResource BoolToVis}}"
+                                                        Background="#263B45"
+                                                        CornerRadius="4"
+                                                        Padding="6,1"
+                                                        Margin="8,0,0,0">
+                                                    <TextBlock Text="{Binding ArchivedLabel}"
+                                                               FontSize="11"
+                                                               Foreground="{StaticResource BrushTextSecondary}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding DurationText}"
+                                                       Style="{StaticResource SecondaryTextStyle}"
+                                                       Foreground="{StaticResource BrushJade}"
+                                                       FontWeight="SemiBold" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Từng đoạn phiên theo giờ (bấm để sửa phiên gốc) -->
+                        <TextBlock Text="Các đoạn phiên trong ngày"
+                                   Style="{StaticResource SecondaryTextStyle}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,6" />
+                        <ItemsControl ItemsSource="{Binding SelectedSlices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BrushBgSurfaceAlt}"
+                                            BorderBrush="{StaticResource BrushBorderSubtle}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="10,7"
+                                            Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding TaskTitle}"
+                                                           Style="{StaticResource BodyTextStyle}"
+                                                           FontSize="15"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource SecondaryTextStyle}" FontSize="13">
+                                                    <Run Text="{Binding RangeText}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding DurationText}" Foreground="{StaticResource BrushGold}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Sửa phiên"
+                                                        Style="{StaticResource GhostButtonStyle}"
+                                                        Command="{Binding DataContext.EditSliceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="Xóa"
+                                                        Visibility="{Binding IsRunning, Converter={StaticResource InvBoolToVis}}"
+                                                        Style="{StaticResource GhostButtonStyle}"
+                                                        Foreground="{StaticResource BrushDanger}"
+                                                        Command="{Binding DataContext.DeleteSliceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Việc đã hoàn thành trong ngày -->
+                        <StackPanel Margin="0,10,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedCompletedTasks.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="Việc đã hoàn thành"
+                                       Style="{StaticResource SecondaryTextStyle}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushGold}"
+                                       Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding SelectedCompletedTasks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#1B3034"
+                                                CornerRadius="6"
+                                                Padding="10,7"
+                                                Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Title}"
+                                                           Style="{StaticResource BodyTextStyle}"
+                                                           FontSize="15"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1"
+                                                           Style="{StaticResource SecondaryTextStyle}"
+                                                           FontSize="13">
+                                                    <Run Text="{Binding TotalText}" />
+                                                    <Run Text=" · xong lúc " />
+                                                    <Run Text="{Binding CompletedAtText}" Foreground="{StaticResource BrushGold}" />
+                                                </TextBlock>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

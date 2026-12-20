@@ -1,0 +1,156 @@
+<UserControl x:Class="KiemTam.App.Views.Controls.SevenDayChartControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Grid Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="Bảy ngày gần nhất"
+                       FontFamily="{StaticResource FontBody}"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource KT.Text}"
+                       VerticalAlignment="Center" />
+            <!-- Khi tuần rỗng: hiển thị DUY NHẤT một tổng 0 phút, không lặp 7 số 0 (GEMINI.md §2) -->
+            <TextBlock Grid.Column="1"
+                       Text="0 phút"
+                       Visibility="{Binding IsAllWeekEmpty, Converter={StaticResource BoolToVis}}"
+                       FontFamily="{StaticResource FontBody}"
+                       FontSize="14"
+                       Foreground="{StaticResource KT.Muted}"
+                       VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid Height="132">
+            <!-- Đường gốc ngang mảnh -->
+            <Border VerticalAlignment="Bottom"
+                    Height="1"
+                    Background="{StaticResource KT.LineStrong}"
+                    Margin="0,0,0,34" />
+
+            <ItemsControl x:Name="BarsItemsControl" ItemsSource="{Binding SevenDayBars}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="7" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.SelectDateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding Date}"
+                                ToolTip="{Binding TooltipText}"
+                                AutomationProperties.Name="{Binding TooltipText}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="2"
+                                Cursor="Hand"
+                                FocusVisualStyle="{StaticResource KiemTamFocusVisual}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd"
+                                            Background="Transparent"
+                                            BorderBrush="Transparent"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="2,4">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#15323E" />
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource KT.Jade}" />
+                                            <Setter TargetName="Bd" Property="Background" Value="#132F3B" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Grid Height="120">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Cột thời lượng: CHỈ vẽ khi TotalMs > 0 (không vẽ cột giả, không lặp số 0) -->
+                                <Grid Grid.Row="0" VerticalAlignment="Bottom" Margin="0,0,0,5">
+                                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                        <!-- Dấu hoàn thành độc lập với màu cột -->
+                                        <Ellipse Width="6" Height="6"
+                                                 Fill="{StaticResource KT.Gold}"
+                                                 HorizontalAlignment="Center"
+                                                 Margin="0,0,0,4">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasCompleted}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <Rectangle Width="22"
+                                                   Height="{Binding BarHeightDip}"
+                                                   RadiusX="4"
+                                                   RadiusY="4">
+                                            <Rectangle.Style>
+                                                <Style TargetType="Rectangle">
+                                                    <Setter Property="Fill" Value="{StaticResource BrushHeat2}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding TotalMs}" Value="0">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Level}" Value="1">
+                                                            <Setter Property="Fill" Value="{StaticResource BrushHeat1}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Level}" Value="2">
+                                                            <Setter Property="Fill" Value="{StaticResource BrushHeat2}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Level}" Value="3">
+                                                            <Setter Property="Fill" Value="{StaticResource BrushHeat3}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Level}" Value="4">
+                                                            <Setter Property="Fill" Value="{StaticResource BrushHeat4}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Rectangle.Style>
+                                        </Rectangle>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Nhãn ngày -->
+                                <StackPanel Grid.Row="1" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding DayLabel}"
+                                               FontSize="13"
+                                               HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource KT.Muted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource KT.Jade}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding DateShortLabel}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource BrushTextMuted}"
+                                               HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </StackPanel>
+</UserControl>

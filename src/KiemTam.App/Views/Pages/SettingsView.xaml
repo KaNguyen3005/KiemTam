@@ -1,0 +1,164 @@
+<UserControl x:Class="KiemTam.App.Views.Pages.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="Cài đặt"
+                       Style="{StaticResource HeadingTextStyle}"
+                       FontSize="26"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,14" />
+
+            <!-- Thông báo thao tác -->
+            <Border Visibility="{Binding StatusMessage, Converter={StaticResource NullOrEmptyToVis}}"
+                    CornerRadius="8"
+                    Padding="12,10"
+                    Margin="0,0,0,14">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#143640" />
+                        <Setter Property="BorderBrush" Value="{StaticResource BrushJade}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource BrushDangerBg}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource BrushDanger}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding StatusMessage}"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource BrushTextPrimary}" />
+            </Border>
+
+            <!-- Giao diện & Chuyển động (FR-24) -->
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Hiển thị và chuyển động"
+                               Style="{StaticResource BodyTextStyle}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8" />
+                    <CheckBox Content="Giảm chuyển động (tắt hiệu ứng ánh kiếm khi bắt đầu và hoàn thành)"
+                              IsChecked="{Binding ReduceMotion, Mode=TwoWay}"
+                              Style="{StaticResource DarkCheckBoxStyle}" />
+                    <TextBlock Text="Ứng dụng cũng tự động tôn trọng tùy chọn giảm chuyển động của hệ điều hành Windows."
+                               Style="{StaticResource SecondaryTextStyle}"
+                               FontSize="13"
+                               Margin="24,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Dữ liệu & Sao lưu (FR-25, FR-26, FR-32) -->
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Dữ liệu cục bộ và sao lưu"
+                               Style="{StaticResource BodyTextStyle}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+                    <TextBlock Text="Toàn bộ việc và phiên thời gian được lưu ngoại tuyến bằng SQLite trên tài khoản Windows này."
+                               Style="{StaticResource SecondaryTextStyle}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10" />
+
+                    <Border Background="{StaticResource BrushBgSurfaceAlt}"
+                            BorderBrush="{StaticResource BrushBorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Thư mục dữ liệu"
+                                           Style="{StaticResource SecondaryTextStyle}"
+                                           FontSize="12" />
+                                <TextBlock Text="{Binding DataDirectoryPath}"
+                                           Style="{StaticResource BodyTextStyle}"
+                                           FontSize="14"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="Mở thư mục"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding OpenDataFolderCommand}"
+                                    VerticalAlignment="Center"
+                                    Margin="12,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <WrapPanel>
+                        <Button Content="Xuất bản sao (JSON)"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding ExportBackupCommand}"
+                                Margin="0,0,10,8" />
+                        <Button Content="Khôi phục từ bản sao"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding ImportBackupCommand}"
+                                Margin="0,0,10,8" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Cập nhật ứng dụng (GitHub Releases — tùy chọn khi có mạng) -->
+            <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Cập nhật ứng dụng"
+                               Style="{StaticResource BodyTextStyle}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding UpdateStatusText}"
+                               Style="{StaticResource SecondaryTextStyle}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10" />
+                    <ProgressBar Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding UpdateDownloadPercent, Mode=OneWay}"
+                                 Height="6"
+                                 Foreground="{StaticResource KT.Jade}"
+                                 Background="{StaticResource BrushBgSurfaceAlt}"
+                                 BorderThickness="0"
+                                 Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVis}}"
+                                 Margin="0,0,0,12" />
+                    <WrapPanel>
+                        <Button Content="Kiểm tra cập nhật"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding CheckForUpdatesCommand}"
+                                Margin="0,0,10,8" />
+                        <Button Content="Cập nhật ngay"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding InstallUpdateCommand}"
+                                Visibility="{Binding HasAvailableUpdate, Converter={StaticResource BoolToVis}}"
+                                Margin="0,0,10,8" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Thông tin & Thoát hẳn (FR-31) -->
+            <Border Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Kiếm Tâm Desktop"
+                               Style="{StaticResource BodyTextStyle}"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding AppVersionText}"
+                               Style="{StaticResource SecondaryTextStyle}"
+                               Margin="0,4,0,10" />
+                    <TextBlock Text="Lưu ý: Bấm nút X hoặc Alt+F4 sẽ ẩn Kiếm Tâm vào khay hệ thống cạnh đồng hồ Windows để đồng hồ vẫn tiếp tục chạy. Để tắt hẳn ứng dụng, chọn Thoát ở đây hoặc từ menu chuột phải khay hệ thống."
+                               Style="{StaticResource SecondaryTextStyle}"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12" />
+                    <Button Content="Thoát Kiếm Tâm"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Command="{Binding ExitAppCommand}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,61 @@
+<Window x:Class="KiemTam.App.Views.Dialogs.ExitConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thoát Kiếm Tâm"
+        Width="460"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        Background="{StaticResource BrushBgDeep}"
+        Foreground="{StaticResource BrushTextPrimary}">
+    <Border Padding="24"
+            Background="{StaticResource BrushBgSurface}"
+            BorderBrush="{StaticResource BrushBorderStrong}"
+            BorderThickness="1"
+            Margin="12"
+            CornerRadius="12">
+        <StackPanel>
+            <TextBlock Text="Đang có phiên chạy đồng hồ"
+                       Style="{StaticResource HeadingTextStyle}"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,8" />
+            <TextBlock x:Name="TaskInfoText"
+                       Style="{StaticResource BodyTextStyle}"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,12" />
+            <TextBlock Text="Nếu thoát lúc này, Kiếm Tâm sẽ chốt phiên tại thời điểm xác nhận và giữ nguyên việc đang mở."
+                       Style="{StaticResource SecondaryTextStyle}"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,14" />
+
+            <Border x:Name="ErrorBanner"
+                    Visibility="Collapsed"
+                    Background="{StaticResource BrushDangerBg}"
+                    BorderBrush="{StaticResource BrushDanger}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12"
+                    Margin="0,0,0,14">
+                <TextBlock x:Name="ErrorText"
+                           Foreground="{StaticResource BrushDanger}"
+                           FontFamily="{StaticResource FontBody}"
+                           FontSize="14"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Hủy"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        IsCancel="True"
+                        Click="OnCancelClick"
+                        Margin="0,0,10,0" />
+                <Button x:Name="StopAndExitButton"
+                        Content="Dừng và thoát"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Click="OnStopAndExitClick" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

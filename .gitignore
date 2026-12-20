@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+publish/
+.vs/
+*.user
+*.suo
+*.db
+*.db-wal
+*.db-shm
+*.log
+TestResults/
+Kiem-Tam-UI-Kit/
+Kiem-Tam-UI-Kit.zip

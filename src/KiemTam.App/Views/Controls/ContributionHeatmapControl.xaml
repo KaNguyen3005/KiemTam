@@ -1,0 +1,53 @@
+<UserControl x:Class="KiemTam.App.Views.Controls.ContributionHeatmapControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Lịch đóng góp 53 tuần"
+                       Style="{StaticResource BodyTextStyle}"
+                       FontWeight="SemiBold" />
+            <!-- Chú giải ít đến nhiều (SRS §07) -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Ít" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{StaticResource BrushHeat0}" Margin="0,0,3,0" />
+                <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{StaticResource BrushHeat1}" Margin="0,0,3,0" />
+                <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{StaticResource BrushHeat2}" Margin="0,0,3,0" />
+                <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{StaticResource BrushHeat3}" Margin="0,0,3,0" />
+                <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{StaticResource BrushHeat4}" Margin="0,0,6,0" />
+                <TextBlock Text="Nhiều" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <Ellipse Width="6" Height="6" Fill="{StaticResource BrushGold}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                <TextBlock Text="Có việc xong" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="26" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Nhãn thứ (Thứ Hai đến Chủ Nhật) -->
+            <StackPanel Grid.Column="0" Margin="0,2,4,0">
+                <TextBlock Text="T2" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="T3" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="T4" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="T5" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="T6" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="T7" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                <TextBlock Text="CN" FontSize="10" Height="16" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Chỉ cuộn ngang vùng lịch và mở ở tuần mới nhất (FR-20) -->
+            <ScrollViewer x:Name="HeatmapScrollViewer"
+                          Grid.Column="1"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
+                <Canvas x:Name="HeatmapCanvas" Height="116" HorizontalAlignment="Left" />
+            </ScrollViewer>
+        </Grid>
+    </StackPanel>
+</UserControl>

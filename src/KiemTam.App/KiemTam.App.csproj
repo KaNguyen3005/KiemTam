@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>KiemTam</AssemblyName>
+    <RootNamespace>KiemTam.App</RootNamespace>
+    <Product>Kiếm Tâm</Product>
+    <Company>Kiếm Tâm</Company>
+    <Description>Ứng dụng desktop quản lý việc cá nhân và ghi thời gian bằng đồng hồ đếm lên.</Description>
+    <Version>1.0.1</Version>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KiemTam.Core\KiemTam.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\Art\KiemTam-Moon.png" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+</Project>
