@@ -105,7 +105,7 @@ function Upload-ReleaseAsset {
         }
     }
     $uploadBase = ($ReleaseObj.upload_url -replace '\{\?name,label\}$', '')
-    $uploadUri = "$uploadBase?name=$([uri]::EscapeDataString($fileName))"
+    $uploadUri = "${uploadBase}?name=$([uri]::EscapeDataString($fileName))"
     Write-Host "==> Đang tải lên $fileName..."
     $uploadHeaders = @{
         Authorization = "Bearer $token"
